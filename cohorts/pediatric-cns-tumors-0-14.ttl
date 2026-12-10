@@ -1,0 +1,20 @@
+@prefix nccr: <https://nccrdataplatform.ccdi.cancer.gov/vocab#> .
+@prefix nccr-ds: <https://nccrdataplatform.ccdi.cancer.gov/datasource/> .
+@prefix nccr-flt: <https://nccrdataplatform.ccdi.cancer.gov/filter/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:nccr:cohort:49d0fe92-8bb1-4145-8815-a06ff76d01f7> a nccr:CohortDefinition ;
+    nccr:cohortCreated "2026-09-04T12:48:18.476983"^^xsd:dateTime ;
+    nccr:cohortName "Pediatric CNS Tumors 0-14 (ICCC 03)" ;
+    nccr:hasFilterCriterion [ a nccr:FilterCriterion ;
+            nccr:appliesFilter nccr-flt:ICCCMajor\(Level1\) ;
+            nccr:filterStringValue "03" ],
+        [ a nccr:FilterCriterion ;
+            nccr:appliesFilter nccr-flt:MaxAge\(Yrs\) ;
+            nccr:filterNumericValue 14.0 ],
+        [ a nccr:FilterCriterion ;
+            nccr:appliesFilter nccr-flt:MinAge\(Yrs\) ;
+            nccr:filterNumericValue 0.0 ] ;
+    nccr:includesSource nccr-ds:ctc,
+        nccr-ds:pharm,
+        nccr-ds:ro .

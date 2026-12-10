@@ -1,0 +1,20 @@
+@prefix nccr: <https://nccrdataplatform.ccdi.cancer.gov/vocab#> .
+@prefix nccr-ds: <https://nccrdataplatform.ccdi.cancer.gov/datasource/> .
+@prefix nccr-flt: <https://nccrdataplatform.ccdi.cancer.gov/filter/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:nccr:cohort:f74a7d8d-6586-4f1b-a345-334003d9da6e> a nccr:CohortDefinition ;
+    nccr:cohortCreated "2026-09-04T12:49:07.173555"^^xsd:dateTime ;
+    nccr:cohortName "Pediatric CNS Astrocytomas 0-14 (ICCC IIIb)" ;
+    nccr:hasFilterCriterion [ a nccr:FilterCriterion ;
+            nccr:appliesFilter nccr-flt:MinAge\(Yrs\) ;
+            nccr:filterNumericValue 0.0 ],
+        [ a nccr:FilterCriterion ;
+            nccr:appliesFilter nccr-flt:ICCC\(Level2\) ;
+            nccr:filterStringValue "032" ],
+        [ a nccr:FilterCriterion ;
+            nccr:appliesFilter nccr-flt:MaxAge\(Yrs\) ;
+            nccr:filterNumericValue 14.0 ] ;
+    nccr:includesSource nccr-ds:ctc,
+        nccr-ds:pharm,
+        nccr-ds:ro .
