@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NCCR Pharmacy Claims — Top Drugs by CanMED Non-proprietary Name</title>
+<style>
+  :root {
+    --bg: #0f1720;
+    --panel: #16212e;
+    --border: #26323f;
+    --text: #e6edf3;
+    --muted: #9aa7b4;
+    --accent: #4da3ff;
+    --bar: #2a4a6b;
+    --bar-strong: #4da3ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 28px;
+    line-height: 1.4;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  input[type="search"] {
+    flex: 1;
+    min-width: 220px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  input[type="search"]::placeholder { color: var(--muted); }
+  label.toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    user-select: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .stats { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  thead th {
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  thead th:hover { color: var(--text); }
+  thead th .arrow { color: var(--accent); font-size: 0.75rem; }
+  tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #1b2836; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .drug { font-weight: 600; }
+  .ndc { color: var(--muted); font-size: 0.82rem; }
+  .barcell { width: 180px; }
+  .bar-track {
+    background: var(--bar);
+    border-radius: 4px;
+    height: 8px;
+    width: 100%;
+    overflow: hidden;
+  }
+  .bar-fill { background: var(--bar-strong); height: 100%; }
+  footer { color: var(--muted); font-size: 0.8rem; margin-top: 18px; }
+  .rank { color: var(--muted); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <h1>NCCR Pharmacy Claims — Top Drugs</h1>
+  <div class="sub">
+    Ranked by CanMED non-proprietary name · datasource PHARM ·
+    total records <strong id="totalRecords">12,611,171</strong>
+  </div>
+
+  <div class="controls">
+    <input type="search" id="filter" placeholder="Filter drug names…" autocomplete="off" />
+    <label class="toggle">
+      <input type="checkbox" id="hideUnclassified" checked />
+      Hide "Not found in CanMED" bucket
+    </label>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <table id="drugTable">
+    <thead>
+      <tr>
+        <th data-key="rank" data-type="num">#<span class="arrow"></span></th>
+        <th data-key="drug" data-type="str">Drug (CanMED non-proprietary name)<span class="arrow"></span></th>
+        <th data-key="ndc" data-type="num" class="num">NDC codes<span class="arrow"></span></th>
+        <th data-key="records" data-type="num" class="num">Records<span class="arrow"></span></th>
+        <th data-key="pct" data-type="num" class="num">% of total<span class="arrow"></span></th>
+        <th class="barcell">Share</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <footer>
+    Source: NCCR Data Platform metadata (canmedNonProprietaryName, PHARM). Counts are record-level, not
+    distinct patients. Click any column header to sort; click again to reverse. Percentages are computed
+    against the full 12,611,171-record total.
+  </footer>
+
+<script>
+  const TOTAL = 12611171;
+
+  // Raw query results: [displayName, ndcCount, records]
+  const RAW = [
+    ["Not found in CanMED; see RxNorm fields", 36014, 10784255],
+    ["Tamoxifen citrate", 24, 290923],
+    ["Prednisone", 76, 145365],
+    ["Anastrozole", 21, 130623],
+    ["Ondansetron", 61, 98767],
+    ["Mercaptopurine", 7, 88902],
+    ["Methotrexate", 28, 78912],
+    ["Letrozole", 13, 78513],
+    ["Dexamethasone", 52, 76640],
+    ["Methylprednisolone", 33, 60260],
+    ["Ondansetron hydrochloride", 42, 57458],
+    ["Dasatinib", 12, 50213],
+    ["Exemestane", 11, 49938],
+    ["Temozolomide", 75, 46567],
+    ["Imatinib mesylate", 19, 43505],
+    ["Capecitabine", 30, 40178],
+    ["Palbociclib", 6, 32213],
+    ["Hydroxyurea", 4, 28113],
+    ["Estradiol", 22, 25278],
+    ["Hydrocortisone", 36, 20190],
+    ["Nilotinib", 2, 18110],
+    ["Abemaciclib", 4, 16393],
+    ["Everolimus", 27, 15983],
+    ["Ruxolitinib", 5, 15583],
+    ["Methotrexate sodium", 9, 15356],
+    ["Aprepitant", 15, 14243],
+    ["Medroxyprogesterone acetate", 14, 12957],
+    ["Lenalidomide", 26, 12374],
+    ["Olaparib", 3, 8720],
+    ["Filgrastim", 7, 8287],
+    ["Pegfilgrastim", 5, 8149],
+    ["Estrogens; conjugated", 6, 8099],
+    ["Leucovorin calcium", 39, 6982],
+    ["Finasteride", 23, 6974],
+    ["Isotretinoin", 49, 6855],
+    ["Dabrafenib", 5, 6562],
+    ["Ribociclib", 3, 6508],
+    ["Trametinib", 5, 6254],
+    ["Purixan", 1, 6114],
+    ["Leuprolide acetate", 20, 5613]
+  ];
+
+  const DATA = RAW.map((r, i) => ({
+    origRank: i + 1,
+    drug: r[0],
+    ndc: r[1],
+    records: r[2],
+    pct: (r[2] / TOTAL) * 100,
+    unclassified: r[0].startsWith("Not found in CanMED")
+  }));
+
+  const fmt = n => n.toLocaleString("en-US");
+  const tbody = document.getElementById("tbody");
+  const stats = document.getElementById("stats");
+  const filterInput = document.getElementById("filter");
+  const hideChk = document.getElementById("hideUnclassified");
+
+  let sortKey = "records";
+  let sortDir = -1; // -1 desc, 1 asc
+
+  function currentRows() {
+    const q = filterInput.value.trim().toLowerCase();
+    let rows = DATA.filter(d => !(hideChk.checked && d.unclassified));
+    if (q) rows = rows.filter(d => d.drug.toLowerCase().includes(q));
+    rows.sort((a, b) => {
+      let av, bv;
+      if (sortKey === "rank") { av = a.origRank; bv = b.origRank; }
+      else if (sortKey === "drug") { av = a.drug.toLowerCase(); bv = b.drug.toLowerCase(); }
+      else { av = a[sortKey]; bv = b[sortKey]; }
+      if (av < bv) return -1 * sortDir;
+      if (av > bv) return 1 * sortDir;
+      return 0;
+    });
+    return rows;
+  }
+
+  function render() {
+    const rows = currentRows();
+    const maxRecords = rows.reduce((m, d) => Math.max(m, d.records), 0) || 1;
+    tbody.innerHTML = rows.map((d, idx) => {
+      const barPct = (d.records / maxRecords) * 100;
+      return `<tr>
+        <td class="rank">${idx + 1}</td>
+        <td><span class="drug">${d.drug}</span></td>
+        <td class="num ndc">${fmt(d.ndc)}</td>
+        <td class="num">${fmt(d.records)}</td>
+        <td class="num">${d.pct.toFixed(2)}%</td>
+        <td class="barcell"><div class="bar-track"><div class="bar-fill" style="width:${barPct}%"></div></div></td>
+      </tr>`;
+    }).join("");
+
+    const shown = rows.length;
+    const sumRecords = rows.reduce((s, d) => s + d.records, 0);
+    const sumPct = (sumRecords / TOTAL) * 100;
+    stats.textContent = `Showing ${shown} drug${shown === 1 ? "" : "s"} · ${fmt(sumRecords)} records (${sumPct.toFixed(2)}% of total)`;
+
+    document.querySelectorAll("thead th").forEach(th => {
+      const arrow = th.querySelector(".arrow");
+      if (!arrow) return;
+      arrow.textContent = (th.dataset.key === sortKey) ? (sortDir === -1 ? " ▼" : " ▲") : "";
+    });
+  }
+
+  document.querySelectorAll("thead th[data-key]").forEach(th => {
+    th.addEventListener("click", () => {
+      const key = th.dataset.key;
+      if (sortKey === key) {
+        sortDir *= -1;
+      } else {
+        sortKey = key;
+        sortDir = (th.dataset.type === "str") ? 1 : -1;
+      }
+      render();
+    });
+  });
+
+  filterInput.addEventListener("input", render);
+  hideChk.addEventListener("change", render);
+
+  render();
+</script>
+</body>
+</html>
